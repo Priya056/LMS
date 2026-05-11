@@ -33,7 +33,7 @@ export function Navbar() {
           </Link>
           <Link href="/notes" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-1" data-testid="link-notes">
             <BookOpen className="w-4 h-4" />
-            Python Notes
+            Notes
           </Link>
         </div>
 

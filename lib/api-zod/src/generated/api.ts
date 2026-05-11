@@ -117,10 +117,15 @@ export const SubmitCodeResponse = zod.object({
 });
 
 /**
- * @summary List all lecture notes (index)
+ * @summary List all lecture notes, optionally filtered by course
  */
+export const GetNotesQueryParams = zod.object({
+  course: zod.coerce.string().optional(),
+});
+
 export const GetNotesResponseItem = zod.object({
   id: zod.number(),
+  course: zod.string(),
   lectureNumber: zod.number(),
   topic: zod.string(),
   content: zod.string(),
@@ -136,6 +141,7 @@ export const GetNoteParams = zod.object({
 
 export const GetNoteResponse = zod.object({
   id: zod.number(),
+  course: zod.string(),
   lectureNumber: zod.number(),
   topic: zod.string(),
   content: zod.string(),

@@ -8,6 +8,7 @@
 
 export interface LectureNote {
   id: number;
+  course: string;
   lectureNumber: number;
   topic: string;
   content: string;

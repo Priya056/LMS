@@ -9,6 +9,7 @@
 export * from "./authUser";
 export * from "./dashboardData";
 export * from "./dashboardStats";
+export * from "./getNotesParams";
 export * from "./healthStatus";
 export * from "./lectureNote";
 export * from "./loginInput";

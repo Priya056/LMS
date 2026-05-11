@@ -1,19 +1,21 @@
 import { Router } from "express";
 import { db, lectureNotesTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 
 const router = Router();
 
 router.get("/", async (req, res) => {
-  const notes = await db
-    .select({
-      id: lectureNotesTable.id,
-      lectureNumber: lectureNotesTable.lectureNumber,
-      topic: lectureNotesTable.topic,
-      content: lectureNotesTable.content,
-    })
+  const course = typeof req.query["course"] === "string" ? req.query["course"] : undefined;
+
+  const query = db
+    .select()
     .from(lectureNotesTable)
     .orderBy(lectureNotesTable.lectureNumber);
+
+  const notes = course
+    ? await query.where(eq(lectureNotesTable.course, course))
+    : await query;
+
   return res.json(notes);
 });
 

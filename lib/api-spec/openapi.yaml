@@ -170,7 +170,13 @@ paths:
     get:
       operationId: getNotes
       tags: [notes]
-      summary: List all lecture notes (index)
+      summary: List all lecture notes, optionally filtered by course
+      parameters:
+        - name: course
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: List of lectures
@@ -347,10 +353,12 @@ components:
 
     LectureNote:
       type: object
-      required: [id, lectureNumber, topic, content]
+      required: [id, course, lectureNumber, topic, content]
       properties:
         id:
           type: integer
+        course:
+          type: string
         lectureNumber:
           type: integer
         topic:

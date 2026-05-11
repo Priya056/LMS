@@ -19,6 +19,7 @@ import type {
 import type {
   AuthUser,
   DashboardData,
+  GetNotesParams,
   HealthStatus,
   LectureNote,
   LoginInput,
@@ -680,39 +681,59 @@ export const useSubmitCode = <
 };
 
 /**
- * @summary List all lecture notes (index)
+ * @summary List all lecture notes, optionally filtered by course
  */
-export const getGetNotesUrl = () => {
-  return `/api/notes`;
+export const getGetNotesUrl = (params?: GetNotesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/notes?${stringifiedParams}`
+    : `/api/notes`;
 };
 
 export const getNotes = async (
+  params?: GetNotesParams,
   options?: RequestInit,
 ): Promise<LectureNote[]> => {
-  return customFetch<LectureNote[]>(getGetNotesUrl(), {
+  return customFetch<LectureNote[]>(getGetNotesUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetNotesQueryKey = () => {
-  return [`/api/notes`] as const;
+export const getGetNotesQueryKey = (params?: GetNotesParams) => {
+  return [`/api/notes`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetNotesQueryOptions = <
   TData = Awaited<ReturnType<typeof getNotes>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<Awaited<ReturnType<typeof getNotes>>, TError, TData>;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: GetNotesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getNotes>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetNotesQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getGetNotesQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotes>>> = ({
     signal,
-  }) => getNotes({ signal, ...requestOptions });
+  }) => getNotes(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getNotes>>,
@@ -727,17 +748,24 @@ export type GetNotesQueryResult = NonNullable<
 export type GetNotesQueryError = ErrorType<unknown>;
 
 /**
- * @summary List all lecture notes (index)
+ * @summary List all lecture notes, optionally filtered by course
  */
 
 export function useGetNotes<
   TData = Awaited<ReturnType<typeof getNotes>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<Awaited<ReturnType<typeof getNotes>>, TError, TData>;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetNotesQueryOptions(options);
+>(
+  params?: GetNotesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getNotes>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNotesQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

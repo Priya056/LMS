@@ -11,9 +11,20 @@ export interface RunResult {
   output: string;
 }
 
+/**
+ * Runs check50 on student code.
+ * The filename must match what the problem expects (extracted from the slug).
+ * check50 does NOT accept a filename argument — it searches the CWD.
+ */
 export async function runCheck50(code: string, check50Slug: string): Promise<RunResult> {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fraylon-"));
-  const codeFile = path.join(tmpDir, "solution.py");
+
+  // Extract expected filename from slug: last segment + .py
+  // e.g. cs50/problems/2022/python/indoor → indoor.py
+  const slugParts = check50Slug.split("/");
+  const problemName = slugParts[slugParts.length - 1] ?? "solution";
+  const filename = `${problemName}.py`;
+  const codeFile = path.join(tmpDir, filename);
 
   try {
     fs.writeFileSync(codeFile, code, "utf8");
@@ -21,7 +32,7 @@ export async function runCheck50(code: string, check50Slug: string): Promise<Run
     try {
       const { stdout, stderr } = await execFileAsync(
         "check50",
-        ["--local", check50Slug, "solution.py"],
+        ["--local", check50Slug],
         { cwd: tmpDir, timeout: 20000 },
       );
       const output = (stdout + stderr).trim() || "No output from check50";
@@ -40,11 +51,12 @@ export async function runCheck50(code: string, check50Slug: string): Promise<Run
           passed: false,
           output:
             "check50 is not installed in this environment.\n\n" +
-            "To test locally:\n  pip install check50\n  check50 " + check50Slug + " solution.py\n\n" +
+            "To test locally:\n  pip install check50\n  check50 " + check50Slug + "\n\n" +
             "Your code was saved. Install check50 on your machine to verify it.",
         };
       }
 
+      // Non-zero exit means tests failed (not a crash)
       return {
         passed: false,
         output: output || `Error running tests: ${e.message ?? "unknown error"}`,

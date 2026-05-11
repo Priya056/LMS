@@ -18,6 +18,8 @@ tags:
     description: Code submissions
   - name: dashboard
     description: Student progress
+  - name: notes
+    description: CS50 Python lecture notes
 
 paths:
   /healthz:
@@ -164,6 +166,42 @@ paths:
         "404":
           description: Problem not found
 
+  /notes:
+    get:
+      operationId: getNotes
+      tags: [notes]
+      summary: List all lecture notes (index)
+      responses:
+        "200":
+          description: List of lectures
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LectureNote"
+
+  /notes/{id}:
+    get:
+      operationId: getNote
+      tags: [notes]
+      summary: Get a single lecture note with full content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lecture note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LectureNote"
+        "404":
+          description: Not found
+
   /dashboard:
     get:
       operationId: getDashboard
@@ -306,6 +344,19 @@ components:
             $ref: "#/components/schemas/Submission"
         stats:
           $ref: "#/components/schemas/DashboardStats"
+
+    LectureNote:
+      type: object
+      required: [id, lectureNumber, topic, content]
+      properties:
+        id:
+          type: integer
+        lectureNumber:
+          type: integer
+        topic:
+          type: string
+        content:
+          type: string
 
     DashboardStats:
       type: object

@@ -117,6 +117,31 @@ export const SubmitCodeResponse = zod.object({
 });
 
 /**
+ * @summary List all lecture notes (index)
+ */
+export const GetNotesResponseItem = zod.object({
+  id: zod.number(),
+  lectureNumber: zod.number(),
+  topic: zod.string(),
+  content: zod.string(),
+});
+export const GetNotesResponse = zod.array(GetNotesResponseItem);
+
+/**
+ * @summary Get a single lecture note with full content
+ */
+export const GetNoteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetNoteResponse = zod.object({
+  id: zod.number(),
+  lectureNumber: zod.number(),
+  topic: zod.string(),
+  content: zod.string(),
+});
+
+/**
  * @summary Get current user's submission history and progress stats
  */
 export const GetDashboardResponse = zod.object({

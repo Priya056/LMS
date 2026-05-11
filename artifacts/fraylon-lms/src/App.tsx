@@ -12,6 +12,8 @@ import ProblemPage from "@/pages/problem";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import Dashboard from "@/pages/dashboard";
+import Notes from "@/pages/notes";
+import NotePage from "@/pages/note";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,6 +35,8 @@ function Router() {
           <Route path="/login" component={Login} />
           <Route path="/register" component={Register} />
           <Route path="/dashboard" component={Dashboard} />
+          <Route path="/notes" component={Notes} />
+          <Route path="/notes/:id" component={NotePage} />
           <Route component={NotFound} />
         </Switch>
       </main>

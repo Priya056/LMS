@@ -78,3 +78,10 @@ export interface DashboardData {
   submissions: Submission[];
   stats: DashboardStats;
 }
+
+export interface LectureNote {
+  id: number;
+  lectureNumber: number;
+  topic: string;
+  content: string;
+}

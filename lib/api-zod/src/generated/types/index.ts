@@ -10,6 +10,7 @@ export * from "./authUser";
 export * from "./dashboardData";
 export * from "./dashboardStats";
 export * from "./healthStatus";
+export * from "./lectureNote";
 export * from "./loginInput";
 export * from "./messageResponse";
 export * from "./problem";

@@ -20,6 +20,7 @@ import type {
   AuthUser,
   DashboardData,
   HealthStatus,
+  LectureNote,
   LoginInput,
   MessageResponse,
   Problem,
@@ -677,6 +678,150 @@ export const useSubmitCode = <
 > => {
   return useMutation(getSubmitCodeMutationOptions(options));
 };
+
+/**
+ * @summary List all lecture notes (index)
+ */
+export const getGetNotesUrl = () => {
+  return `/api/notes`;
+};
+
+export const getNotes = async (
+  options?: RequestInit,
+): Promise<LectureNote[]> => {
+  return customFetch<LectureNote[]>(getGetNotesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetNotesQueryKey = () => {
+  return [`/api/notes`] as const;
+};
+
+export const getGetNotesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNotes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getNotes>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetNotesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotes>>> = ({
+    signal,
+  }) => getNotes({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNotes>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetNotesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNotes>>
+>;
+export type GetNotesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all lecture notes (index)
+ */
+
+export function useGetNotes<
+  TData = Awaited<ReturnType<typeof getNotes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getNotes>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNotesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get a single lecture note with full content
+ */
+export const getGetNoteUrl = (id: number) => {
+  return `/api/notes/${id}`;
+};
+
+export const getNote = async (
+  id: number,
+  options?: RequestInit,
+): Promise<LectureNote> => {
+  return customFetch<LectureNote>(getGetNoteUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetNoteQueryKey = (id: number) => {
+  return [`/api/notes/${id}`] as const;
+};
+
+export const getGetNoteQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNote>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getNote>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetNoteQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getNote>>> = ({
+    signal,
+  }) => getNote(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getNote>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetNoteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNote>>
+>;
+export type GetNoteQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a single lecture note with full content
+ */
+
+export function useGetNote<
+  TData = Awaited<ReturnType<typeof getNote>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getNote>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNoteQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Get current user's submission history and progress stats

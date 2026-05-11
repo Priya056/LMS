@@ -26,10 +26,16 @@ export function Navbar() {
   return (
     <nav className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-50">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 text-primary font-bold text-lg" data-testid="link-home">
-          <BookOpen className="w-6 h-6" />
-          Fraylon Academy
-        </Link>
+        <div className="flex items-center gap-6">
+          <Link href="/" className="flex items-center gap-2 text-primary font-bold text-lg" data-testid="link-home">
+            <BookOpen className="w-6 h-6" />
+            Fraylon Academy
+          </Link>
+          <Link href="/notes" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-1" data-testid="link-notes">
+            <BookOpen className="w-4 h-4" />
+            Python Notes
+          </Link>
+        </div>
 
         <div className="flex items-center gap-4">
           {!isLoading && (

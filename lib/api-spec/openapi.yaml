@@ -3,20 +3,28 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Fraylon Academy LMS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: problems
+    description: Course problems
+  - name: submissions
+    description: Code submissions
+  - name: dashboard
+    description: Student progress
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,153 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered and logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Bad request
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current logged-in user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+
+  /problems:
+    get:
+      operationId: getProblems
+      tags: [problems]
+      summary: List all problems grouped by course
+      responses:
+        "200":
+          description: All problems
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemList"
+
+  /problems/{id}:
+    get:
+      operationId: getProblem
+      tags: [problems]
+      summary: Get a single problem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Problem details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Not found
+
+  /submit/{id}:
+    post:
+      operationId: submitCode
+      tags: [submissions]
+      summary: Submit code for a problem and run check50
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmissionInput"
+      responses:
+        "200":
+          description: Test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionResult"
+        "404":
+          description: Problem not found
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get current user's submission history and progress stats
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardData"
+        "401":
+          description: Not authenticated
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +189,135 @@ components:
       required:
         - status
 
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthUser:
+      type: object
+      required: [id, email, name]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    Problem:
+      type: object
+      required: [id, course, title, description, check50Slug]
+      properties:
+        id:
+          type: integer
+        course:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        check50Slug:
+          type: string
+
+    ProblemList:
+      type: object
+      required: [cs50p, cs50ai]
+      properties:
+        cs50p:
+          type: array
+          items:
+            $ref: "#/components/schemas/Problem"
+        cs50ai:
+          type: array
+          items:
+            $ref: "#/components/schemas/Problem"
+
+    SubmissionInput:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+
+    SubmissionResult:
+      type: object
+      required: [passed, output, submissionId, problem]
+      properties:
+        passed:
+          type: boolean
+        output:
+          type: string
+        submissionId:
+          type: integer
+        problem:
+          $ref: "#/components/schemas/Problem"
+
+    Submission:
+      type: object
+      required: [id, problemId, problemTitle, passed, submittedAt]
+      properties:
+        id:
+          type: integer
+        problemId:
+          type: integer
+        problemTitle:
+          type: string
+        problemCourse:
+          type: string
+        passed:
+          type: boolean
+        submittedAt:
+          type: string
+        output:
+          type: ["string", "null"]
+
+    DashboardData:
+      type: object
+      required: [user, submissions, stats]
+      properties:
+        user:
+          $ref: "#/components/schemas/AuthUser"
+        submissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Submission"
+        stats:
+          $ref: "#/components/schemas/DashboardStats"
+
+    DashboardStats:
+      type: object
+      required: [total, passed, failed, cs50pPassed, cs50aiPassed]
+      properties:
+        total:
+          type: integer
+        passed:
+          type: integer
+        failed:
+          type: integer
+        cs50pPassed:
+          type: integer
+        cs50aiPassed:
+          type: integer
